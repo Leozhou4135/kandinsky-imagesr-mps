@@ -82,7 +82,7 @@
       "id": 3,
       "type": "KandinskyImageSRUpscaleMPS",
       "pos": [800, 120],
-      "size": [350, 190],
+      "size": [350, 210],
       "flags": {},
       "order": 2,
       "mode": 0,
@@ -104,6 +104,13 @@
           "name": "scale",
           "type": "COMBO",
           "widget": {"name": "scale"},
+          "link": null
+        },
+        {
+          "localized_name": "tile_size",
+          "name": "tile_size",
+          "type": "INT",
+          "widget": {"name": "tile_size"},
           "link": null
         },
         {
@@ -132,7 +139,7 @@
       "properties": {
         "Node name for S&R": "KandinskyImageSRUpscaleMPS"
       },
-      "widgets_values": ["x4", 4, 0.25]
+      "widgets_values": ["x4", 1024, 4, 0.25]
     },
     {
       "id": 4,
