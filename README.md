@@ -48,7 +48,7 @@ ComfyUI.
 From the ComfyUI directory:
 
 ```bash
-git clone https://github.com/leo71233826/kandinsky-imagesr-mps.git \
+git clone https://github.com/Leozhou4135/kandinsky-imagesr-mps.git \
   custom_nodes/kandinsky-imagesr-mps
 python -m pip install -r \
   custom_nodes/kandinsky-imagesr-mps/requirements.txt
