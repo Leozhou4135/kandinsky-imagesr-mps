@@ -1,0 +1,9 @@
+accelerate>=0.31.0
+diffusers>=0.41.0
+huggingface-hub>=1.32,<2
+numpy>=1.26
+Pillow>=10.0
+safetensors>=0.8
+torch>=2.6
+transformers>=5.20,<6
+kandinsky-image-sr @ git+https://github.com/kandinskylab/kandinsky-image-sr.git@a18429b9c89399fd246dd55bd98281c5e46899c1

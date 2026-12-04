@@ -1,0 +1,53 @@
+[project]
+name = "kandinsky-imagesr-mps"
+description = "ComfyUI nodes for BF16 Kandinsky ImageSR 2.0 inference on Apple Silicon MPS."
+version = "0.1.1"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+    { name = "leo71233826" },
+]
+keywords = [
+    "comfyui",
+    "kandinsky",
+    "image-super-resolution",
+    "apple-silicon",
+    "mps",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: GPU :: Apple Metal",
+    "Environment :: GPU :: NVIDIA CUDA",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+dependencies = [
+    "accelerate>=0.31.0",
+    "diffusers>=0.41.0",
+    "huggingface-hub>=1.32,<2",
+    "numpy>=1.26",
+    "Pillow>=10.0",
+    "safetensors>=0.8",
+    "torch>=2.6",
+    "transformers>=5.20,<6",
+    "kandinsky-image-sr @ git+https://github.com/kandinskylab/kandinsky-image-sr.git@a18429b9c89399fd246dd55bd98281c5e46899c1",
+]
+
+[project.urls]
+Repository = "https://github.com/leo71233826/kandinsky-imagesr-mps"
+Documentation = "https://github.com/leo71233826/kandinsky-imagesr-mps/blob/main/README.md"
+"Bug Tracker" = "https://github.com/leo71233826/kandinsky-imagesr-mps/issues"
+
+[tool.comfy]
+PublisherId = "leo71233826"
+DisplayName = "Kandinsky ImageSR 2.0 MPS"
+requires-comfyui = ">=0.3.68"
