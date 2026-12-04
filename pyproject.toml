@@ -48,6 +48,6 @@ Documentation = "https://github.com/Leozhou4135/kandinsky-imagesr-mps/blob/main/
 "Bug Tracker" = "https://github.com/Leozhou4135/kandinsky-imagesr-mps/issues"
 
 [tool.comfy]
-PublisherId = "Leozhou4135"
+PublisherId = "leozhou4135"
 DisplayName = "Kandinsky ImageSR 2.0 MPS"
 requires-comfyui = ">=0.3.68"
