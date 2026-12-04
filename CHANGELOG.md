@@ -12,6 +12,8 @@
 - Released old pipelines before model/device switches to reduce peak memory.
 - Pinned the publishing action and model download revision, and clarified
   download prerequisites and installation paths.
+- Added a bilingual README with language switching, compatibility callouts,
+  status badges, and contribution links.
 
 ## 0.1.0 - 2026-12-04
 
