@@ -14,8 +14,6 @@
   download prerequisites and installation paths.
 - Added a bilingual README with language switching, compatibility callouts,
   status badges, and contribution links.
-- Exposed `tile_size` as a regular upscaler input and synchronized progress
-  calculation, the example workflow, and documentation with the selected size.
 
 ## 0.1.0 - 2026-12-04
 

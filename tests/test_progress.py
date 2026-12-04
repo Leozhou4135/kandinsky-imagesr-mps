@@ -43,9 +43,7 @@ class FakePipeline:
         self.chunks = chunks
         self.fail = fail
         self.on_call = on_call
-        self.call_kwargs = None
         self.config = types.SimpleNamespace(tile_size=tile_size)
-        self.transformer = types.SimpleNamespace(config=types.SimpleNamespace(baked_latent_size=None))
         self.upscale_factors = (1, 2, 4)
         self._execution_device = torch.device("cpu")
 
@@ -56,10 +54,9 @@ class FakePipeline:
                 raise RuntimeError("synthetic tile failure")
             yield chunk, chunk
 
-    def __call__(self, image, *, upscale_factor, **kwargs):
+    def __call__(self, image, *, upscale_factor, **_kwargs):
         if self.on_call is not None:
             self.on_call()
-        self.call_kwargs = {"upscale_factor": upscale_factor, **kwargs}
         chunks = iter([[chunk] for chunk in self.chunks])
         list(self._tile_predictions(chunks, lambda chunk: chunk, 0.5, self._execution_device, None, None))
         return types.SimpleNamespace(
@@ -107,7 +104,6 @@ class TileProgressTests(unittest.TestCase):
                 factor=2,
                 creativity=4,
                 overlap=0.25,
-                tile_size=8,
                 scale_label="x2",
                 image_index=1,
                 image_total=1,
@@ -141,7 +137,6 @@ class TileProgressTests(unittest.TestCase):
                 factor=2,
                 creativity=4,
                 overlap=0.25,
-                tile_size=8,
                 scale_label="x2",
                 image_index=1,
                 image_total=1,
@@ -165,7 +160,6 @@ class TileProgressTests(unittest.TestCase):
                 factor=2,
                 creativity=4,
                 overlap=0.25,
-                tile_size=8,
                 scale_label="x2",
                 image_index=1,
                 image_total=1,
@@ -380,7 +374,6 @@ class TileProgressTests(unittest.TestCase):
                 factor=2,
                 creativity=4,
                 overlap=0.25,
-                tile_size=8,
                 scale_label="x2",
                 image_index=1,
                 image_total=1,
@@ -424,87 +417,6 @@ class TileProgressTests(unittest.TestCase):
 
         self.assertEqual(captured["model"], nodes.HF_MODEL_ID)
         self.assertEqual(captured.get("revision"), "124c46dec91d01085e2f13cb791bb8ca04ff5722")
-
-    def test_tile_size_is_passed_and_used_for_progress(self):
-        fake = FakePipeline([(0, 0)], tile_size=8)
-        loaded = nodes.LoadedKandinskyImageSR(fake, torch.device("cpu"), "fake", True)
-        image = torch.zeros(1, 32, 32, 3)
-
-        with mock.patch.object(nodes, "ProgressBar", RecordingProgressBar):
-            nodes.KandinskyImageSRUpscaleMPS().upscale(
-                loaded,
-                image,
-                "x2",
-                4,
-                0.25,
-                tile_size=64,
-            )
-
-        self.assertEqual(fake.call_kwargs["tile_size"], 64)
-        self.assertEqual(RecordingProgressBar.instances[0].total, 1)
-
-    def test_invalid_tile_size_is_rejected_before_pipeline_call(self):
-        fake = FakePipeline([(0, 0)])
-        loaded = nodes.LoadedKandinskyImageSR(fake, torch.device("cpu"), "fake", True)
-
-        with self.assertRaisesRegex(ValueError, "divisible by 2"):
-            nodes.KandinskyImageSRUpscaleMPS().upscale(
-                loaded,
-                torch.zeros(1, 32, 32, 3),
-                "x2",
-                4,
-                0.25,
-                tile_size=63,
-            )
-
-        self.assertIsNone(fake.call_kwargs)
-
-    def test_tile_size_input_is_a_regular_integer_widget(self):
-        tile_size_input = nodes.KandinskyImageSRUpscaleMPS.INPUT_TYPES()["required"]["tile_size"]
-        input_type, options = tile_size_input
-
-        self.assertEqual(input_type, "INT")
-        self.assertEqual(options["default"], 1024)
-        self.assertEqual(options["min"], 32)
-        self.assertEqual(options["max"], 4096)
-        self.assertEqual(options["step"], 32)
-
-    def test_baked_bundle_rejects_non_native_tile_size(self):
-        fake = FakePipeline([(0, 0)])
-        fake.transformer.config.baked_latent_size = 128
-        loaded = nodes.LoadedKandinskyImageSR(fake, torch.device("cpu"), "fake", True)
-
-        with self.assertRaisesRegex(ValueError, "requires tile_size=1024"):
-            nodes.KandinskyImageSRUpscaleMPS().upscale(
-                loaded,
-                torch.zeros(1, 32, 32, 3),
-                "x1",
-                4,
-                0.25,
-                tile_size=256,
-            )
-
-        self.assertIsNone(fake.call_kwargs)
-
-    def test_baked_tile_size_validation_releases_temporary_pipeline(self):
-        fake = FakePipeline([(0, 0)])
-        fake.transformer.config.baked_latent_size = 128
-        loaded = nodes.LoadedKandinskyImageSR(None, torch.device("cpu"), "fake", False, False)
-        nodes._PIPELINE_CACHE = fake
-        nodes._PIPELINE_CACHE_KEY = ("fake", "cpu", None)
-        nodes._PIPELINE_CACHE_DEVICE = torch.device("cpu")
-
-        with self.assertRaisesRegex(ValueError, "requires tile_size=1024"):
-            nodes.KandinskyImageSRUpscaleMPS().upscale(
-                loaded,
-                torch.zeros(1, 32, 32, 3),
-                "x1",
-                4,
-                0.25,
-                tile_size=256,
-            )
-
-        self.assertIsNone(nodes._PIPELINE_CACHE)
 
 
 if __name__ == "__main__":

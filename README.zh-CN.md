@@ -133,12 +133,8 @@ ec04f8d456b197bb0281d0ea7bb263f096d4ba3899233fa5c2ff8aceea8796af
 | `pipeline` | 加载节点的输出。 |
 | `image` | ComfyUI 标准图片输入；批次会逐张处理。 |
 | `scale` | `x1` 保持尺寸；`x2`/`x4` 将宽高放大 2 倍或 4 倍。 |
-| `tile_size` | 输出图块边长。当前 pinned 模型要求 `1024`；兼容的非 baked bundle 可使用能被所选倍率整除的其他值。 |
 | `creativity` | 细节增强强度，范围 `0-8`。数值越高，越可能改变人脸、文字和纹理。 |
 | `overlap` | 图块重叠比例。数值越高，接缝越少，但处理越慢。 |
-
-当前 pinned 模型请保持 `tile_size=1024`。兼容的非 baked bundle 可以支持其他
-尺寸；较小图块降低峰值内存，较大图块有利于吞吐和连续性，但会占用更多内存。
 
 运行时会显示当前图片和图块：
 
@@ -156,7 +152,7 @@ Image 1/2 | Tile 3/8 | x2 | MPS
    [`example_workflows/Kandinsky_ImageSR_2_MPS.json`](example_workflows/Kandinsky_ImageSR_2_MPS.json)。
 4. 选择输入图片。
 5. 保持 `device=auto`。
-6. 从 `scale=x2`、`tile_size=1024`、`creativity=4`、`overlap=0.25` 开始。
+6. 从 `scale=x2`、`creativity=4`、`overlap=0.25` 开始。
 
 ## ⚙️ 推荐参数
 

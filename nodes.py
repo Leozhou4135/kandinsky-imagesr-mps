@@ -283,14 +283,8 @@ def _tile_positions(length: int, tile: int, stride: int) -> list[int]:
     return positions
 
 
-def _count_image_tiles(
-    pipeline_obj,
-    image: torch.Tensor,
-    factor: int,
-    overlap: float,
-    tile_size: int | None = None,
-) -> int:
-    tile_size = int(tile_size or getattr(pipeline_obj.config, "tile_size", 1024) or 1024)
+def _count_image_tiles(pipeline_obj, image: torch.Tensor, factor: int, overlap: float) -> int:
+    tile_size = int(getattr(pipeline_obj.config, "tile_size", 1024) or 1024)
     lq_tile = tile_size // factor
     stride = max(1, int(lq_tile * (1.0 - overlap)))
     if image.ndim == 3:
@@ -311,7 +305,6 @@ def _run_with_tile_progress(
     factor: int,
     creativity: int,
     overlap: float,
-    tile_size: int,
     scale_label: str,
     image_index: int,
     image_total: int,
@@ -362,7 +355,6 @@ def _run_with_tile_progress(
             upscale_factor=factor,
             creativity=creativity,
             overlap=overlap,
-            tile_size=tile_size,
             output_type="pil",
         )
     finally:
@@ -451,19 +443,6 @@ class KandinskyImageSRUpscaleMPS:
                         "tooltip": "x1 enhances at native resolution; x2/x4 double or quadruple width and height.",
                     },
                 ),
-                "tile_size": (
-                    "INT",
-                    {
-                        "default": 1024,
-                        "min": 32,
-                        "max": 4096,
-                        "step": 32,
-                        "tooltip": (
-                            "Output tile side in pixels. The pinned model bundle requires 1024. "
-                            "Compatible non-baked bundles may accept other values divisible by the selected scale."
-                        ),
-                    },
-                ),
                 "creativity": (
                     "INT",
                     {
@@ -500,13 +479,9 @@ class KandinskyImageSRUpscaleMPS:
         scale: str,
         creativity: int,
         overlap: float,
-        tile_size: int = 1024,
         unique_id=None,
     ):
         factor = {"x1": 1, "x2": 2, "x4": 4}[scale]
-        tile_size = int(tile_size)
-        if tile_size <= 0 or tile_size % factor:
-            raise ValueError(f"tile_size must be positive and divisible by {factor}, got {tile_size}.")
         pipeline_obj = pipeline.pipeline
         if pipeline_obj is None:
             pipeline_obj = _load_pipeline(
@@ -517,18 +492,11 @@ class KandinskyImageSRUpscaleMPS:
                 unique_id,
             ).pipeline
         try:
-            baked_latent_size = getattr(pipeline_obj.transformer.config, "baked_latent_size", None)
-            if baked_latent_size is not None:
-                required_tile_size = int(baked_latent_size) * 8
-                if tile_size != required_tile_size:
-                    raise ValueError(
-                        f"This model bundle requires tile_size={required_tile_size}, got {tile_size}."
-                    )
             if factor not in pipeline_obj.upscale_factors:
                 raise ValueError(f"This model bundle does not support {scale}.")
 
             tile_counts = [
-                _count_image_tiles(pipeline_obj, item, factor, overlap, tile_size)
+                _count_image_tiles(pipeline_obj, item, factor, overlap)
                 for item in image
             ]
             total_tiles = sum(tile_counts)
@@ -548,7 +516,6 @@ class KandinskyImageSRUpscaleMPS:
                         factor=factor,
                         creativity=creativity,
                         overlap=overlap,
-                        tile_size=tile_size,
                         scale_label=scale,
                         image_index=image_index,
                         image_total=len(tile_counts),

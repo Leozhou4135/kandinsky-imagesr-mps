@@ -136,13 +136,8 @@ ready states. Cache hits complete immediately with a cached-pipeline message.
 | `pipeline` | Output from the loader node. |
 | `image` | Standard ComfyUI image input. Batches are processed sequentially. |
 | `scale` | `x1` preserves dimensions; `x2`/`x4` double or quadruple width and height. |
-| `tile_size` | Output tile side in pixels. The pinned model bundle requires `1024`; compatible non-baked bundles may use other values divisible by the selected scale. |
 | `creativity` | Detail strength from `0` to `8`. Higher values may alter faces, text, and texture. |
 | `overlap` | Tile overlap ratio. Higher values reduce seams and increase processing time. |
-
-For the pinned model, keep `tile_size=1024`. Non-baked compatible bundles may
-support smaller or larger tiles; smaller tiles reduce peak memory, while larger
-tiles can improve throughput and continuity at the cost of memory.
 
 During execution, the node shows the current image and tile:
 
@@ -161,8 +156,7 @@ tile forwards.
    [`example_workflows/Kandinsky_ImageSR_2_MPS.json`](example_workflows/Kandinsky_ImageSR_2_MPS.json).
 4. Select an input image.
 5. Keep `device` at `auto`.
-6. Start with `scale=x2`, `tile_size=1024`, `creativity=4`, and
-   `overlap=0.25`.
+6. Start with `scale=x2`, `creativity=4`, and `overlap=0.25`.
 
 ## ⚙️ Recommended Settings
 
